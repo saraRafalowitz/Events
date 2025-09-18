@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=yes">
+  <script src="https://cdn.jsdelivr.net/npm/axios@1.6.7/dist/axios.min.js"></script>
+  <title>API Request</title>
+  <style>
+    .button {
+      height: 30px;
+      border-color: ghostwhite;
+      border-radius: 8px;
+    }
+
+    .okButton {
+      margin-top: 12px;
+      width: -webkit-fill-available;
+      background-color: bisque;
+    }
+
+    .input {
+      margin-top: 12px;
+      height: 30px;
+      border-radius: 4px;
+      width: -webkit-fill-available;
+    }
+  </style>
+</head>
+
+<body style="text-align: center;">
+  <h1>API Request - Event Calendar</h1>
+  <div style="display: flex; flex-direction: column; gap: 60px;">
+    <div style="display: flex; gap: 30px; justify-content: center;">
+      <button onclick="openAddForm()" class="button">Add Event ➕</button>
+      <button onclick="openUpDateForm()" class="button">UpDate Event ✏️</button>
+      <button onclick="openDeleteForm()" class="button">Delete Event ❌</button>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <!-- טופס להוספת אירוע -->
+      <div style="display: flex; text-align: left; justify-content: center; visibility: hidden;" id="addForm">
+        <form action="">
+          <div>
+            <label for="id">Id:</label>
+            <br />
+            <input type="number" id="id" class="input">
+          </div>
+          <div>
+            <label for="title">Title:</label>
+            <br />
+            <input type="text" value="Enter the title of your event" id="title" class="input">
+          </div>
+          <br />
+          <div>
+            <label for="date">Date:</label>
+            <br />
+            <input type="date" id="date" class="input">
+          </div>
+          <div>
+            <button type="button" onclick="addEvent()" class="button okButton">Add</button>
+          </div>
+        </form>
+      </div>
+      <!-- טופס לעידכון אירוע -->
+      <div style="display: flex; text-align: left; justify-content: center; visibility: hidden;" id="upDateForm">
+        <form action="">
+          <div>
+            <label for="idToUpdate">Id:</label>
+            <br />
+            <input type="text" id="idToUpdate" class="input">
+          </div>
+          <div>
+            <label for="titleToUpdate">Title:</label>
+            <br />
+            <input type="text" value="Enter the title of your event" id="titleToUpdate" class="input">
+          </div>
+          <br />
+          <div>
+            <label for="dateToUpdate">Date:</label>
+            <br />
+            <input type="date" id="dateToUpdate" class="input">
+          </div>
+          <div>
+            <button type="button" onclick="upDateEvent()" class="button okButton">UpDate</button>
+          </div>
+      </div>
+      <!-- טופס למחיקת אירוע -->
+      <div id="delete" style="visibility: hidden;">
+        <label for="idToDelete">Enter event's id to delete</label>
+        <br />
+        <input type="number" id="idToDelete" class="input">
+        <button type="button" onclick="deleteEvent()" class="button okButton">Delete</button>
+      </div>
+    </div>
+    <!-- תצוגת כל האירועים בזמן אמת -->
+    <div>
+      <p>These are your events</p>
+      <div id="eventsList" style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 12px;"></div>
+    </div>
+  </div>
+
+  <script>
+    getAllEvents()
+
+    function openAddForm() {
+      document.getElementById("addForm").style.visibility = 'visible';
+    }
+
+    function addEvent() {
+      let id = document.getElementById("id").value;
+      let title = document.getElementById("title").value;
+      let start = document.getElementById("date").value;
+      let end = document.getElementById("date").value;
+      axios.post("https://localhost:7218/api/Event",{id,title,start,end}).then((res)=>{
+        getAllEvents();
+      })
+      document.getElementById("addForm").style.visibility = 'hidden';
+      
+    }
+
+    function openUpDateForm() {
+      document.getElementById("upDateForm").style.visibility = 'visible';
+      
+    }
+
+    function upDateEvent() {
+      let id = +document.getElementById("idToUpdate").value;
+      let title = document.getElementById("titleToUpdate").value;
+      let date = document.getElementById("dateToUpdate").value;
+      axios.put(`https://localhost:7218/api/Event${id}`,{title,date}).then((res)=>{
+        getAllEvents();
+      })
+      document.getElementById("upDateForm").style.visibility = 'hidden';
+    }
+
+    function getAllEvents() {
+      axios.get("https://localhost:7218/api/Event").then((res) => {
+        //console.log(res.data);
+        var nHTML = '';
+        if (res.data.length === 0) {
+          nHTML += '<p style="color: red;">You do not have events</p>'
+        }
+        else {
+          res.data.forEach(function (item) {
+            nHTML += '<div style="border: 5px solid bisque; border - radius: 7px; padding: 10px; "> <span> Id: </span>' + item.id
+              + '</br> <span> Title: </span>' + item.title +
+              '</br><span> Date: </span>' + item.date + '</div>';
+          });
+        }
+
+        document.getElementById("eventsList").innerHTML = nHTML
+      })
+    }
+
+    function openDeleteForm() {
+      document.getElementById("delete").style.visibility = 'visible';
+    }
+
+    function deleteEvent() {
+      let id = +document.getElementById("idToDelete").value;
+      axios.delete(`https://localhost:7218/api/Event${id}`).then((res)=>{
+        getAllEvents();
+      })
+      getAllEvents()
+      document.getElementById("delete").style.visibility = 'hidden';
+    }
+  </script>
+</body>
+
+</html>
